@@ -72,6 +72,32 @@ function extractPaymentHinglish(text: string): { name: string; amount: number } 
   return null;
 }
 
+function extractPaymentNatural(text: string): { name: string | null; amount: number | null; mode: string | null } {
+  let name: string | null = null;
+  let amount: number | null = null;
+  let mode: string | null = null;
+
+  let m = text.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s+paid\s+(\d[\d,]*)\s+rupees/i);
+  if (m) { name = m[1].trim(); amount = parseInt(m[2].replace(/,/g, ""), 10); }
+
+  m = text.match(/fee payment of\s+(\d[\d,]*)\s+for student\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/i);
+  if (m) { amount = amount ?? parseInt(m[1].replace(/,/g, ""), 10); name = name ?? m[2].trim(); }
+
+  if (!amount) {
+    m = text.match(/(\d[\d,]*)\s+rupees/i);
+    if (m) amount = parseInt(m[1].replace(/,/g, ""), 10);
+  }
+  if (!name) {
+    m = text.match(/for student\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/i);
+    if (m) name = m[1].trim();
+  }
+
+  m = text.match(/through\s+(UPI|Cash|Bank\s*Transfer)/i) || text.match(/Payment mode:\s*(UPI|Cash|Bank\s*Transfer)/i);
+  if (m) mode = m[1].replace(/\s+/g, " ").trim();
+
+  return { name, amount, mode };
+}
+
 function extractClassHinglish(text: string): string | null {
   const m = text.match(/Class\s+(\d+)/i);
   return m ? `Class ${m[1]}` : null;
@@ -354,6 +380,8 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
     /\b(record payment|fee payment)\b/i.test(text) ||
     /Amount Paid:/i.test(text) ||
     /fee\s+receive/i.test(text) ||
+    /paid\s+\d+\s+rupees/i.test(text) ||
+    /fee payment of/i.test(text) ||
     (getLabel(text, "Student") && getLabel(text, "Amount")) ||
     (getLabel(text, "Student Name") && getLabel(text, "Amount Paid"));
   const isHomework =
@@ -528,13 +556,14 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
   if (isPayment) {
     const labelStudent = getLabel(text, "Student") || getLabel(text, "Student Name");
     const hinglishPayment = extractPaymentHinglish(text);
-    const studentName = labelStudent || (hinglishPayment ? hinglishPayment.name : null);
+    const naturalPayment = extractPaymentNatural(text);
+    const studentName = labelStudent || (hinglishPayment ? hinglishPayment.name : null) || (naturalPayment ? naturalPayment.name : null);
     const labelAmount =
       extractAmount(getLabel(text, "Amount")) ||
       extractAmount(getLabel(text, "Amount Paid")) ||
       null;
-    const amount = labelAmount ?? (hinglishPayment ? hinglishPayment.amount : 0);
-    const mode = (getLabel(text, "Mode") || "Cash").trim();
+    const amount = labelAmount ?? (hinglishPayment ? hinglishPayment.amount : null) ?? (naturalPayment ? naturalPayment.amount : null) ?? 0;
+    const mode = (getLabel(text, "Mode") || (naturalPayment ? naturalPayment.mode : null) || "Cash").trim();
     const normalizedMode =
       mode.toLowerCase() === "upi" ? "UPI" : mode.toLowerCase() === "bank transfer" ? "Bank Transfer" : "Cash";
 

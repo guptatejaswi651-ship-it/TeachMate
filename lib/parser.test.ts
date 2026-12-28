@@ -127,6 +127,14 @@ test("payment: Hinglish fee receive", () => {
   assert.strictEqual(data.amount, 500);
 });
 
+test("payment: natural language Sneha Reddy UPI", () => {
+  const result = parseInstruction("Sneha Reddy paid 1200 rupees today through UPI.\n\nRecord a fee payment of 1200 for student Sneha Reddy in Class 10.\n\nPayment mode: UPI.\nPayment date: Today.");
+  assertAction(result, "record-payment");
+  const data = result.proposedActions[0].data as { studentName: string; amount: number; mode: string };
+  assert.strictEqual(data.studentName, "Sneha Reddy");
+  assert.strictEqual(data.amount, 1200);
+  assert.strictEqual(data.mode, "UPI");
+});
 test("payment: missing amount is ambiguous", () => {
   const result = parseInstruction("Student: Rahul Sharma, Mode: Cash");
   assertAmbiguous(result);
