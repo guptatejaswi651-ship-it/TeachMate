@@ -57,7 +57,7 @@ function extractParentNameHinglish(text: string): string | null {
 }
 
 function extractContactHinglish(text: string): string | null {
-  const m = text.match(/contact\s*:?\s*(\d{10})/i);
+  const m = text.match(/contact(?:\s+number)?\s*:?\s*(\d{10})/i);
   return m ? m[1] : null;
 }
 
@@ -398,8 +398,18 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
   if (isAdmission) {
     const name = getLabel(text, "Student Name") || extractNameHinglish(text);
     const className = normalizeLabelClassName(getLabel(text, "Class")) || extractClassHinglish(text);
-    const parentName = getLabel(text, "Parent Name") || extractParentNameHinglish(text);
-    const parentContact = getLabel(text, "Parent Contact") || extractContactHinglish(text);
+    const parentName =
+      getLabel(text, "Parent/Guardian Name") ||
+      getLabel(text, "Parent/Guardian name") ||
+      getLabel(text, "Guardian Name") ||
+      getLabel(text, "Parent's Name") ||
+      getLabel(text, "Parent Name") ||
+      extractParentNameHinglish(text);
+    const parentContact =
+      getLabel(text, "Parent Contact") ||
+      getLabel(text, "Contact Number") ||
+      getLabel(text, "Contact") ||
+      extractContactHinglish(text);
     const admissionDate = getLabel(text, "Admission Date");
     const status = getLabel(text, "Status") || "Active";
     const labelFee =

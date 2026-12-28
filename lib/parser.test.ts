@@ -37,6 +37,26 @@ test("add-student: Hinglish admission", () => {
   assert.strictEqual(data.className, "Class 9");
 });
 
+test("add-student: guardian name label", () => {
+  const result = parseInstruction("Student Name: Aarav Mehta. Class: 8. Guardian name: Rajesh Mehta. Contact number: 9876543210. Monthly Fee: 1500.");
+  assertAction(result, "add-student");
+  const data = result.proposedActions[0].data as { parentName: string };
+  assert.strictEqual(data.parentName, "Rajesh Mehta");
+});
+
+test("add-student: parent/guardian name label", () => {
+  const result = parseInstruction("Student Name: Aarav Mehta. Class: 8. Parent/Guardian name: Rajesh Mehta. Contact number: 9876543210. Monthly Fee: 1500.");
+  assertAction(result, "add-student");
+  const data = result.proposedActions[0].data as { parentName: string };
+  assert.strictEqual(data.parentName, "Rajesh Mehta");
+});
+
+test("add-student: parent contact number label", () => {
+  const result = parseInstruction("Student Name: Aarav Mehta. Class: 8. Parent Name: Rajesh Mehta. Contact number: 9876543210. Monthly Fee: 1500.");
+  assertAction(result, "add-student");
+  const data = result.proposedActions[0].data as { parentContact: string };
+  assert.strictEqual(data.parentContact, "9876543210");
+});
 test("add-student: missing name is ambiguous", () => {
   const result = parseInstruction("Class: 9, Parent Name: Mr. Sharma, Parent Contact: 9876543210");
   assertAmbiguous(result);
