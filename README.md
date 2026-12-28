@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TeachMate
 
-## Getting Started
+**Less Administration. More Teaching.**
 
-First, run the development server:
+TeachMate is a lightweight classroom administration assistant for teachers. It helps organize student records, attendance, fees, homework/tests, schedules, and classroom updates through a simple web interface and a natural-language "Quick Update" workflow.
+
+## Problem statement
+
+Teachers spend significant time on repetitive administrative tasks — recording attendance, tracking fees, assigning homework, and maintaining student records. These tasks compete with teaching time and are often scattered across notebooks and spreadsheets.
+
+## Proposed solution
+
+TeachMate centralizes everyday classroom administration in one responsive web app. A teacher can type a plain-language update (for example, "Mark Rahul and Priya absent in Class 8 English"), review the interpreted actions, edit or remove any of them, and confirm before anything is applied. All data is stored locally in the browser.
+
+## Target users
+
+- School teachers managing one or more classes/batches
+- Homeroom teachers tracking attendance and fees
+- Educators who want quick, low-friction classroom record keeping
+
+## Key features
+
+- Dashboard with overview cards, today's activities, needs-attention items, and upcoming schedule
+- Student management (add/view students, contact and fee info)
+- Attendance tracking by class and date
+- Fee tracking with payment recording and pending balances
+- Homework and test management
+- Reports and settings screens
+- Update History with revision tracking
+- Quick Update natural-language workflow with simulated interpretation
+- Review, edit, remove, and mandatory confirmation before applying updates
+- Responsive layout with desktop sidebar and mobile bottom navigation
+
+## How the Quick Update workflow works
+
+1. Teacher types a classroom update in plain language.
+2. TeachMate prepares proposed administrative actions (simulated interpretation — demo only, not a real AI API).
+3. Teacher reviews each proposed action.
+4. Teacher can edit or remove individual actions.
+5. Teacher confirms; only ready actions are applied.
+6. Applied updates are recorded in Update History.
+
+The Quick Update response is clearly labelled "Simulated AI response — demo only". No real AI service is connected.
+
+## Technology stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- Node.js (built-in test runner for tests)
+
+## Installation and local setup
+
+```bash
+git clone <repository-url>
+cd techmate
+npm install
+```
+
+## How to run the application
+
+Development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## How to run automated tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+npm run test:parser
+npm run test:mock-ai
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Demo workflow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Open the dashboard.
+2. Use Quick Update with an example prompt such as "Class 9 Maths mein aaj Chapter 3 ka homework diya hai. Friday ko submit karna hai."
+3. Review the proposed actions, edit or remove as needed.
+4. Confirm updates.
+5. Verify changes in Homework, Attendance, Fees, Students, or Update History.
+6. Resize to mobile width to demonstrate responsive navigation.
 
-## Deploy on Vercel
+## Current limitations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- AI responses are simulated/mock; no real AI API is connected.
+- Data is stored in browser localStorage only (no cloud sync, no backend database).
+- No real authentication or user accounts.
+- Dashboard activity/schedule/needs-attention sections use sample data.
+- No automated component or end-to-end tests (only parser and mock AI unit tests).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Future scope
+
+- Real AI integration with validation and safety guards
+- Cloud sync and multi-device support
+- Real authentication and role-based access
+- Calendar integration for schedules
+- Notifications and reminders
+- Export/reporting features
+- Mobile app
+
+## License
+
+Not specified.

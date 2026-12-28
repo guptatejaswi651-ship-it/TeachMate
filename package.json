@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test lib/parser.test.ts lib/mock-ai.test.ts",
+    "test:parser": "node --experimental-strip-types --test lib/parser.test.ts",
+    "test:mock-ai": "node --experimental-strip-types --test lib/mock-ai.test.ts"
   },
   "dependencies": {
     "next": "16.5.3",
