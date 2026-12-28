@@ -1,69 +1,193 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Sidebar from "@/components/sidebar";
+import Header from "@/components/header";
+import DashboardView from "@/components/views/dashboard";
+import StudentsView from "@/components/views/students";
+import AttendanceView from "@/components/views/attendance";
+import HomeworkView from "@/components/views/homework";
+import FeesView from "@/components/views/fees";
+import ReportsView from "@/components/views/reports";
+import SettingsView from "@/components/views/settings";
+import UpdateHistory, { loadHistory, saveHistory } from "@/components/update-history";
+import {
+  type Student,
+  loadStudents,
+  saveStudents,
+  normalizeStudent,
+  type AttendanceRecord,
+  loadAttendance,
+  saveAttendance,
+  type FeeRecord,
+  loadFees,
+  saveFees,
+  type HomeworkItem,
+  loadHomework,
+  saveHomework,
+} from "@/lib/storage";
+import { type HistoryEntry } from "@/components/update-history";
+import type { Interpretation } from "@/lib/parser";
+
+type ViewName = "dashboard" | "students" | "attendance" | "homework" | "fees" | "reports" | "settings" | "history";
+
+export default function TeachMateApp() {
+  const [currentView, setCurrentView] = useState<ViewName>("dashboard");
+
+  // Data state
+  const [students, setStudents] = useState<Student[]>(() => loadStudents());
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>(() => loadAttendance());
+  const [fees, setFees] = useState<FeeRecord[]>(() => loadFees());
+  const [homework, setHomework] = useState<HomeworkItem[]>(() => loadHomework());
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+
+  const [loaded, setLoaded] = useState(false);
+  const [editInstruction, setEditInstruction] = useState<string | null>(null);
+  const [editOriginalId, setEditOriginalId] = useState<string | null>(null);
+
+  // Load on mount
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStudents(loadStudents().map(normalizeStudent));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAttendance(loadAttendance());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFees(loadFees());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHomework(loadHomework());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHistory(loadHistory());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoaded(true);
+  }, []);
+
+  // Save on change (only after load)
+  useEffect(() => {
+    if (loaded) saveStudents(students);
+  }, [students, loaded]);
+  useEffect(() => {
+    if (loaded) saveAttendance(attendance);
+  }, [attendance, loaded]);
+  useEffect(() => {
+    if (loaded) saveFees(fees);
+  }, [fees, loaded]);
+  useEffect(() => {
+    if (loaded) saveHomework(homework);
+  }, [homework, loaded]);
+  useEffect(() => {
+    if (loaded) saveHistory(history);
+  }, [history, loaded]);
+
+  const handleUpdateConfirmed = (instruction: string, interpretation: Interpretation) => {
+    const newEntry: HistoryEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      instruction,
+      timestamp: new Date().toLocaleString("en-GB", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      activity: interpretation.activity,
+      className: interpretation.className,
+      subject: interpretation.subject,
+      chapter: interpretation.chapter,
+      deadline: interpretation.deadline,
+      revisionOf: editOriginalId,
+    };
+    setHistory((prev) => [newEntry, ...prev]);
+    setEditInstruction(null);
+    setEditOriginalId(null);
+  };
+
+  const handleEditHistory = (instruction: string, originalId: string) => {
+    setEditInstruction(instruction);
+    setEditOriginalId(originalId);
+    setCurrentView("dashboard");
+  };
+
+  const renderView = () => {
+    switch (currentView) {
+      case "dashboard":
+        return (
+          <DashboardView
+            editInstruction={editInstruction}
+            onUpdateConfirmed={handleUpdateConfirmed}
+            students={students}
+            setStudents={setStudents}
+            attendance={attendance}
+            setAttendance={setAttendance}
+            fees={fees}
+            setFees={setFees}
+            homework={homework}
+            setHomework={setHomework}
+          />
+        );
+      case "students":
+        return (
+          <StudentsView
+            students={students}
+            setStudents={setStudents}
+            attendance={attendance}
+            fees={fees}
+          />
+        );
+      case "attendance":
+        return (
+          <AttendanceView
+            students={students}
+            attendance={attendance}
+            setAttendance={setAttendance}
+          />
+        );
+      case "homework":
+        return <HomeworkView homework={homework} />;
+      case "fees":
+        return (
+          <FeesView
+            students={students}
+            fees={fees}
+            setFees={setFees}
+          />
+        );
+      case "reports":
+        return <ReportsView />;
+      case "settings":
+        return <SettingsView />;
+      case "history":
+        return <UpdateHistory history={history} onEdit={handleEditHistory} />;
+      default:
+        return (
+          <DashboardView
+            editInstruction={editInstruction}
+            onUpdateConfirmed={handleUpdateConfirmed}
+            students={students}
+            setStudents={setStudents}
+            attendance={attendance}
+            setAttendance={setAttendance}
+            fees={fees}
+            setFees={setFees}
+            homework={homework}
+            setHomework={setHomework}
+          />
+        );
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-teach-soft-blue text-teach-navy font-sans">
+      <Sidebar activeView={currentView} onViewChange={setCurrentView} />
+
+      <div className="lg:pl-64 flex flex-col min-h-screen">
+        <Header />
+        <main className="flex-1 overflow-y-auto">
+          <div className="px-4 sm:px-6 lg:px-8 pb-24 lg:pb-12">
+            {renderView()}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
