@@ -143,7 +143,7 @@ export default function TeachMateApp() {
           />
         );
       case "homework":
-        return <HomeworkView homework={homework} />;
+        return <HomeworkView homework={homework} setHomework={setHomework} />;
       case "fees":
         return (
           <FeesView
