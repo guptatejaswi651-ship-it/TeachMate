@@ -1,32 +1,35 @@
 "use client";
 
-const items = [
-  {
-    label: "Pending fee payments",
-    count: "12",
-    detail: "₹18,400 outstanding",
-    icon: "💰",
-  },
-  {
-    label: "Homework submissions awaiting review",
-    count: "3",
-    detail: "Class 9 &amp; Class 10",
-    icon: "📝",
-  },
-  {
-    label: "Students requiring attendance follow-up",
-    count: "2",
-    detail: "Rahul, Priya",
-    icon: "⚠️",
-  },
-];
+import { useState, useEffect } from "react";
+import type { Student, AttendanceRecord, FeeRecord, HomeworkItem } from "@/lib/storage";
+import { getPendingBalance } from "@/lib/storage";
 
-export default function NeedsAttention() {
+type Props = {
+  students: Student[];
+  attendance: AttendanceRecord[];
+  fees: FeeRecord[];
+  homework: HomeworkItem[];
+};
+
+export default function NeedsAttention({ students, attendance, fees, homework }: Props) {
+  const [today, setToday] = useState("");
+  useEffect(() => { setToday(new Date().toISOString().split("T")[0]); }, []);
+  const pendingFeeStudents = fees.filter((f) => getPendingBalance(f) > 0).length;
+  const pendingFeeAmount = fees.reduce((s, f) => s + getPendingBalance(f), 0);
+  const absentToday = attendance.filter((a) => a.date === today && a.status === "Absent").length;
+  const upcomingHomework = homework.filter((h) => h.deadline && h.deadline >= today).length;
+
+  const items = [
+    { label: "Pending fee payments", count: String(pendingFeeStudents), detail: `₹${pendingFeeAmount} outstanding`, icon: "💰" },
+    { label: "Homework / tests assigned", count: String(homework.length), detail: `${upcomingHomework} upcoming deadlines`, icon: "📝" },
+    { label: "Students absent today", count: String(absentToday), detail: "Attendance follow-up", icon: "⚠️" },
+  ];
+
   return (
     <section className="bg-white/90 backdrop-blur-sm border border-teach-soft-blue/60 rounded-2xl p-6 shadow-sm mb-10">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-bold text-teach-navy">Needs Attention</h2>
-        <span className="text-xs font-semibold text-teach-navy/60 uppercase tracking-wider">Sample data</span>
+        <span className="text-xs font-semibold text-teach-navy/60 uppercase tracking-wider">Live data</span>
       </div>
       <div className="space-y-3">
         {items.map((item) => (

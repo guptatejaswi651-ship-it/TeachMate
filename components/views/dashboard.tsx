@@ -42,7 +42,7 @@ export default function DashboardView({
         </p>
       </div>
 
-      <OverviewCards />
+      <OverviewCards students={students} attendance={attendance} fees={fees} homework={homework} />
       <QuickUpdate
         initialText={editInstruction}
         onUpdateConfirmed={onUpdateConfirmed}
@@ -58,7 +58,7 @@ export default function DashboardView({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <TodayActivities />
-        <NeedsAttention />
+        <NeedsAttention students={students} attendance={attendance} fees={fees} homework={homework} />
       </div>
 
       <UpcomingSchedule />
