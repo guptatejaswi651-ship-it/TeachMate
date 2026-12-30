@@ -655,9 +655,19 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
   // ============ TEST ============
   if (isTest) {
     const className = normalizeLabelClassName(getLabel(text, "Class")) || extractClassHinglish(text);
-    const subject = getLabel(text, "Subject");
-    const chapter = getLabel(text, "Chapter");
-    const date = getLabel(text, "Date");
+    const subject =
+      getLabel(text, "Subject") ||
+      (text.match(/Create a\s+(\w+)\s+test/i)?.[1] ?? null) ||
+      (text.match(/(\w+)\s+test for/i)?.[1] ?? null);
+    const chapter =
+      getLabel(text, "Topic") ||
+      getLabel(text, "Chapter") ||
+      null;
+    const date =
+      getLabel(text, "Test date") ||
+      getLabel(text, "Test Date") ||
+      getLabel(text, "Date") ||
+      null;
 
     // Try Hinglish test pattern when label-based extraction is incomplete
     const tm = text.match(/Class\s+(\d+)\s+(\w+)\s+Chapter\s+(\d+)\s+ka\s+test/i);

@@ -207,6 +207,16 @@ test("test: Hinglish ka test", () => {
   assert.strictEqual(data.subject, "Science");
 });
 
+test("test: natural language Science test", () => {
+  const result = parseInstruction("Create a Science test for Class 10.\nTopic: Chapter 4 — Materials.\nTest date: 3 January 2027.\nMaximum marks: 25.\nSave this test in Class 10 test records.");
+  assertAction(result, "add-test");
+  const data = result.proposedActions[0].data as { className: string; subject: string; chapter: string; date: string };
+  assert.strictEqual(data.className, "Class 10");
+  assert.strictEqual(data.subject, "Science");
+  assert.strictEqual(data.chapter, "Chapter 4 — Materials");
+  assert.strictEqual(data.date, "3 January 2027");
+});
+
 // ============ student matching ============
 
 const sampleStudents = [
