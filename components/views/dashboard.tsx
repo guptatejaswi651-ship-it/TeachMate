@@ -57,11 +57,11 @@ export default function DashboardView({
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <TodayActivities />
+        <TodayActivities homework={homework} />
         <NeedsAttention students={students} attendance={attendance} fees={fees} homework={homework} />
       </div>
 
-      <UpcomingSchedule />
+      <UpcomingSchedule homework={homework} />
     </div>
   );
 }
