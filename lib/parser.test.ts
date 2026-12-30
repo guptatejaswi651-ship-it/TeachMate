@@ -183,6 +183,24 @@ test("homework: Hinglish ke questions", () => {
   assert.strictEqual(data.subject, "Maths");
 });
 
+test("homework: Hinglish aaj chapter", () => {
+  const result = parseInstruction("Class 9 Maths mein aaj Chapter 3 ka homework diya hai. Friday ko submit karna hai.");
+  assertAction(result, "add-homework");
+  const data = result.proposedActions[0].data as { className: string; subject: string; chapter: string };
+  assert.strictEqual(data.className, "Class 9");
+  assert.strictEqual(data.subject, "Maths");
+  assert.strictEqual(data.chapter, "3");
+});
+
+test("admission: natural add student", () => {
+  const result = parseInstruction("Add student Aarav Mehta to Class 8. Parent Name: Rajesh Mehta. Parent Contact: 9876543210. Monthly Fee: 1500.");
+  assertAction(result, "add-student");
+  const data = result.proposedActions[0].data as { name: string; className: string; parentName: string };
+  assert.strictEqual(data.name, "Aarav Mehta");
+  assert.strictEqual(data.className, "Class 8");
+  assert.strictEqual(data.parentName, "Rajesh Mehta");
+});
+
 test("homework: missing subject is ambiguous", () => {
   const result = parseInstruction("Class: 9, Task: Read chapter");
   assertAmbiguous(result);

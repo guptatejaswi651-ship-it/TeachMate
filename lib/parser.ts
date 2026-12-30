@@ -51,6 +51,14 @@ function extractNameHinglish(text: string): string | null {
   return m ? m[1].trim() : null;
 }
 
+function extractStudentNameNatural(text: string): string | null {
+  let m = text.match(/Add student\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+to\b/i);
+  if (m) return m[1].trim();
+  m = text.match(/new student\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+to\b/i);
+  if (m) return m[1].trim();
+  return null;
+}
+
 function extractParentNameHinglish(text: string): string | null {
   const m = text.match(/Parent\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+hain/i);
   return m ? m[1].trim() : null;
@@ -396,7 +404,7 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
 
   // ============ ADMISSION ============
   if (isAdmission) {
-    const name = getLabel(text, "Student Name") || extractNameHinglish(text);
+    const name = getLabel(text, "Student Name") || extractNameHinglish(text) || extractStudentNameNatural(text);
     const className = normalizeLabelClassName(getLabel(text, "Class")) || extractClassHinglish(text);
     const parentName =
       getLabel(text, "Parent/Guardian Name") ||
@@ -610,14 +618,26 @@ export function parseInstruction(text: string, students: Student[] = []): Interp
   // ============ HOMEWORK ============
   if (isHomework && !isTest) {
     const className = normalizeLabelClassName(getLabel(text, "Class")) || extractClassHinglish(text);
-    const subject = getLabel(text, "Subject");
+    const subject = getLabel(text, "Subject") || (text.match(/Class\s+\d+\s+(\w+)\s+mein/i)?.[1] ?? null);
     const chapter = getLabel(text, "Chapter");
     const task = getLabel(text, "Task");
-    const deadline = getLabel(text, "Deadline");
+    const deadline = getLabel(text, "Deadline") || (text.match(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i)?.[1] ?? null);
 
     // Try Hinglish homework pattern when label-based extraction is incomplete
     const hm = text.match(/Class\s+(\d+)\s+(\w+)\s+Chapter\s+(\d+)\s+ke\s+questions\s+([\d–\-]+)\s+homework/i);
-    if (hm && (!className || !subject || !task)) {
+    const hm2 = text.match(/Class\s+(\d+)\s+(\w+)\s+mein\s+aaj\s+Chapter\s+(\d+)\s+ka\s+homework/i);
+    if (hm2 && (!className || !subject || !task)) {
+      const dl = text.match(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i)?.[1] || "Not specified";
+      actions.push(`Add homework for Class ${hm2[1]} ${hm2[2]}: Chapter ${hm2[3]} homework, due ${dl}.`);
+      proposedActions.push({
+        id: `homework-Class${hm2[1]}-${hm2[2]}`,
+        type: "add-homework",
+        description: `Homework for Class ${hm2[1]} ${hm2[2]}: Chapter ${hm2[3]} homework. Deadline: ${dl}.`,
+        data: { className: `Class ${hm2[1]}`, subject: hm2[2], chapter: hm2[3], task: `Chapter ${hm2[3]} homework`, deadline: dl },
+        status: "ready",
+        clarification: null,
+      });
+    } else if (hm && (!className || !subject || !task)) {
       actions.push(`Add homework for Class ${hm[1]} ${hm[2]}: Complete questions ${hm[4]} from Chapter ${hm[3]}, due Friday.`);
       proposedActions.push({
         id: `homework-Class${hm[1]}-${hm[2]}`,
